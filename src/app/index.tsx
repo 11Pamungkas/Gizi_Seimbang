@@ -2,7 +2,6 @@ import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import { useRef, useState } from 'react';
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +12,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import SaranMakanan from '@/components/saran-makanan';
+import { sedangGelap } from '@/lib/tema-state';
+import SlidePencegahan from '@/components/slide-pencegahan';
+import { Tekan, TombolUtama } from '@/components/tekan';
 import { AKTIVITAS, GENDER, TUJUAN, hitung, validasi, type Form } from '@/lib/gizi';
 import { BAYANG, K, R } from '@/lib/warna';
 
@@ -29,12 +31,9 @@ function Pil({ opsi, nilai, onPilih }: { opsi: Opsi[]; nilai: string; onPilih: (
       {opsi.map((o) => {
         const on = nilai === o.id;
         return (
-          <Pressable
-            key={o.id}
-            onPress={() => onPilih(o.id)}
-            style={({ pressed }) => [s.pil, s.klik, on && s.pilOn, pressed && s.tekan]}>
+          <Tekan key={o.id} onPress={() => onPilih(o.id)} skala={0.93} style={[s.pil, on && s.pilOn]}>
             <Text style={[s.pilTeks, on && s.pilTeksOn]}>{o.label}</Text>
-          </Pressable>
+          </Tekan>
         );
       })}
     </View>
@@ -151,7 +150,7 @@ export default function Beranda() {
   const [f, setF] = useState<Form>({ gender: 'L', usia: '', tinggi: '', berat: '', aktivitas: 'sedang', tujuan: 'jaga' });
   const [coba, setCoba] = useState(false);
   const [hasil, setHasil] = useState<Form | null>(null);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<any>(null);
 
   const set =
     <K2 extends keyof Form>(k: K2) =>
@@ -181,16 +180,13 @@ export default function Beranda() {
         {AKTIVITAS.map((a) => {
           const on = f.aktivitas === a.id;
           return (
-            <Pressable
-              key={a.id}
-              onPress={() => set('aktivitas')(a.id)}
-              style={({ pressed }) => [s.aktivitas, s.klik, on && s.aktivitasOn, pressed && s.tekan]}>
+            <Tekan key={a.id} onPress={() => set('aktivitas')(a.id)} skala={0.97} style={[s.aktivitas, on && s.aktivitasOn]}>
               <View style={{ flex: 1 }}>
                 <Text style={[s.aktivitasNama, on && { fontWeight: '800' }]}>{a.label}</Text>
                 <Text style={s.aktivitasHint}>{a.hint}</Text>
               </View>
               <View style={[s.radio, on && s.radioOn]}>{on ? <View style={s.radioTitik} /> : null}</View>
-            </Pressable>
+            </Tekan>
           );
         })}
       </View>
@@ -198,12 +194,7 @@ export default function Beranda() {
       <Text style={s.label}>Tujuan</Text>
       <Pil opsi={TUJUAN} nilai={f.tujuan} onPilih={set('tujuan')} />
 
-      <Pressable style={({ pressed }) => [s.tombol, s.klik, !siap && s.tombolMati, pressed && s.tekan]} onPress={kirim}>
-        <Text style={s.tombolTeks}>{hasil && lebar ? 'Hitung ulang' : 'Hitung kebutuhan'}</Text>
-        <View style={s.tombolPanah}>
-          <Text style={s.tombolPanahTeks}>→</Text>
-        </View>
-      </Pressable>
+      <TombolUtama teks={hasil && lebar ? 'Hitung ulang' : 'Hitung kebutuhan'} mati={!siap} onPress={kirim} />
       {coba && !siap && <Text style={[s.galat, { marginTop: 10 }]}>Lengkapi isian yang bergaris merah.</Text>}
     </View>
   );
@@ -213,21 +204,21 @@ export default function Beranda() {
 
   return (
     <View style={s.layar}>
-      <StatusBar style="dark" />
+      <StatusBar style={sedangGelap() ? "light" : "dark"} />
       <ScrollView
         ref={scroll}
         contentContainerStyle={{
           alignItems: 'center',
           paddingTop: insets.top + (lebar ? 36 : 18),
-          paddingBottom: insets.bottom + 56,
+          paddingBottom: insets.bottom + 96,
           paddingHorizontal: lebar ? 40 : 20,
         }}
         keyboardShouldPersistTaps="handled">
         <View style={{ width: '100%', maxWidth: lebar ? 1120 : 560 }}>
           <View style={s.merek}>
-            <Image source={LOGO} style={s.logo} contentFit="contain" />
-            <Text style={s.merekTeks}>Gizi Seimbang</Text>
-          </View>
+              <Image source={LOGO} style={s.logo} contentFit="contain" />
+              <Text style={s.merekTeks}>Gizi Seimbang</Text>
+            </View>
           <Text style={[s.judul, lebar && { fontSize: 48, lineHeight: 52 }]}>
             {baris1}
             {'\n'}
@@ -248,13 +239,16 @@ export default function Beranda() {
             <>
               <Hasil f={hasil} />
               <SaranMakanan tujuan={hasil.tujuan} lebar={false} />
-              <Pressable style={({ pressed }) => [s.tombolPinggir, s.klik, pressed && s.tekan]} onPress={() => setHasil(null)}>
+              <Tekan onPress={() => setHasil(null)} skala={0.96} style={s.tombolPinggir}>
                 <Text style={s.tombolPinggirTeks}>Ubah data</Text>
-              </Pressable>
+              </Tekan>
             </>
           ) : (
             formulir
           )}
+
+          {/* Slide Edukasi & Pencegahan Penyakit */}
+          <SlidePencegahan lebar={lebar} />
         </View>
       </ScrollView>
     </View>
@@ -308,7 +302,7 @@ const s = StyleSheet.create({
     paddingVertical: 10,
   },
   isianBaris: { flexDirection: 'row', alignItems: 'baseline' },
-  isian: { flex: 1, minWidth: 0, fontSize: 28, fontWeight: '800', color: K.tinta, paddingVertical: 2, outlineStyle: 'none' },
+  isian: { flex: 1, minWidth: 0, fontSize: 28, fontWeight: '800', color: K.tinta, paddingVertical: 2, outlineStyle: 'none' as any },
   satuan: { fontSize: 13, fontWeight: '600', color: K.abu },
   galat: { fontSize: 12, color: K.merah, marginTop: 4, marginLeft: 4 },
 
