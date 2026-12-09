@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Tekan } from '@/components/tekan';
 import { K, R } from '@/lib/warna';
@@ -76,7 +76,15 @@ const s = StyleSheet.create({
     paddingVertical: 10,
   },
   isianBaris: { flexDirection: 'row', alignItems: 'baseline' },
-  isian: { flex: 1, minWidth: 0, fontSize: 28, fontWeight: '800', color: K.tinta, paddingVertical: 2, outlineStyle: 'none' as any },
+  isian: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 28,
+    fontWeight: '800',
+    color: K.tinta,
+    paddingVertical: 2,
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : {}),
+  },
   satuan: { fontSize: 13, fontWeight: '600', color: K.abu },
   galat: { fontSize: 12, color: K.merah, marginTop: 4, marginLeft: 4 },
 });

@@ -103,6 +103,7 @@ export function TombolUtama({
       <Animated.View
         style={[
           t.tombol,
+          !mati && t.bayang,
           mati && t.mati,
           { transform: [{ translateX: getar }, { scale: skala }] },
         ]}>
@@ -139,6 +140,8 @@ const t = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#166534',
     overflow: 'hidden',
+  },
+  bayang: {
     boxShadow:
       '0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 18px rgba(21, 128, 61, 0.22)',
   },
@@ -153,7 +156,6 @@ const t = StyleSheet.create({
   mati: {
     backgroundColor: '#E2E8F0',
     borderColor: '#CBD5E1',
-    boxShadow: 'none',
   },
   teks: {
     color: '#FFFFFF',

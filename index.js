@@ -1,4 +1,5 @@
-// Titik masuk aplikasi. Penerjemah gaya untuk mode gelap harus dimuat sebelum modul lain
-// membuat StyleSheet, karena itu diimpor paling awal.
+// `@expo/metro-runtime` harus dimuat pertama untuk HMR/Fast Refresh.
+// Penerjemah gaya untuk mode gelap dimuat sebelum modul layar lainnya.
+import '@expo/metro-runtime';
 import './src/lib/tema-patch';
 import 'expo-router/entry';

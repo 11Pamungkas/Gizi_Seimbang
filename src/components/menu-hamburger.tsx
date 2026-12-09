@@ -173,7 +173,7 @@ export default function MenuHamburger() {
   return (
     <>
       {tampil && (
-        <View style={[StyleSheet.absoluteFill, { pointerEvents: "box-none" }]}>
+        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <Animated.View
             style={[StyleSheet.absoluteFill, s.tirai, { opacity: buka }]}
           >

@@ -60,6 +60,7 @@ export const setJeda = (tanggal: string, catatan?: string) =>
 
 // Hari yang lewat tanpa check-in (dari tanggal mulai sampai kemarin) ditandai "terlewat".
 export async function tandaiHariTerlewat(program: Program) {
+  if (!program?.tanggalMulai || !/^\d{4}-\d{2}-\d{2}$/.test(program.tanggalMulai)) return;
   const semua = await ambilCheckins();
   const ada = new Set(semua.map((c) => c.tanggal));
   const kemarin = tambahHari(hariIni(), -1);

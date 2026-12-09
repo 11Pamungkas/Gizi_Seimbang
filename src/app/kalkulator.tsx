@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -663,7 +664,12 @@ const c = StyleSheet.create({
     marginBottom: 10,
   },
   cariIkon: { fontSize: 16 },
-  cariInput: { flex: 1, fontSize: 16, color: K.tinta, outlineStyle: 'none' as any },
+  cariInput: {
+    flex: 1,
+    fontSize: 16,
+    color: K.tinta,
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : {}),
+  },
 
   chipRow: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
   chip: {

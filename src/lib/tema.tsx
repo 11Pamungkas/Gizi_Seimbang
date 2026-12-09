@@ -13,7 +13,7 @@ export const useTema = () => useContext(Konteks);
 
 function terapkanKeSistem(m: ModeTema) {
   try {
-    Appearance.setColorScheme(m === 'otomatis' ? null : m === 'gelap' ? 'dark' : 'light');
+    Appearance.setColorScheme(m === 'otomatis' ? 'unspecified' : m === 'gelap' ? 'dark' : 'light');
   } catch {
     // Perangkat atau versi yang tidak mendukung: abaikan, tema aplikasi tetap berjalan.
   }

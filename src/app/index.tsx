@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import { useRef, useState } from 'react';
 import {
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -302,7 +303,15 @@ const s = StyleSheet.create({
     paddingVertical: 10,
   },
   isianBaris: { flexDirection: 'row', alignItems: 'baseline' },
-  isian: { flex: 1, minWidth: 0, fontSize: 28, fontWeight: '800', color: K.tinta, paddingVertical: 2, outlineStyle: 'none' as any },
+  isian: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 28,
+    fontWeight: '800',
+    color: K.tinta,
+    paddingVertical: 2,
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : {}),
+  },
   satuan: { fontSize: 13, fontWeight: '600', color: K.abu },
   galat: { fontSize: 12, color: K.merah, marginTop: 4, marginLeft: 4 },
 
@@ -335,7 +344,7 @@ const s = StyleSheet.create({
     marginTop: 6,
     boxShadow: '0 8px 20px rgba(30, 158, 87, 0.30)',
   },
-  tombolMati: { backgroundColor: '#9DB5A6', boxShadow: '0 0 0 rgba(0, 0, 0, 0)' },
+  tombolMati: { backgroundColor: '#9DB5A6', ...(Platform.OS === 'web' ? { boxShadow: '0 0 0 rgba(0, 0, 0, 0)' } : {}) },
   tombolTeks: { color: K.putih, fontSize: 16, fontWeight: '800' },
   tombolPanah: { width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255, 255, 255, 0.22)', alignItems: 'center', justifyContent: 'center' },
   tombolPanahTeks: { color: K.putih, fontSize: 16, fontWeight: '800' },

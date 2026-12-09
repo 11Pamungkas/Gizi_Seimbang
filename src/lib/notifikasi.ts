@@ -8,14 +8,18 @@ export const notifDidukung = Platform.OS !== 'web';
 const SALURAN = 'pengingat-diet';
 
 if (notifDidukung) {
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldPlaySound: false,
-      shouldSetBadge: false,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
-  });
+  try {
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldPlaySound: false,
+        shouldSetBadge: false,
+        shouldShowBanner: true,
+        shouldShowList: true,
+      }),
+    });
+  } catch {
+    // Abaikan jika modul notifikasi tidak tersedia di lingkungan saat ini.
+  }
 }
 
 // Error diberi nama tahap agar mudah dilacak (izin atau penjadwalan).

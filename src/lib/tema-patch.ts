@@ -133,28 +133,35 @@ const buatAsli = StyleSheet.create;
 // Layar pembuka memakai ini agar selalu terang, apa pun tema yang dipilih.
 export const buatGayaTerang = buatAsli;
 
-(StyleSheet as unknown as { create: (gaya: unknown) => unknown }).create = (gaya: unknown) => {
-  // Salinan dangkal agar Proxy tidak terkena aturan objek beku.
-  const asli = { ...(buatAsli(gaya as never) as Record<string, unknown>) };
-  const cache = { terang: new Map<string, Record<string, unknown>>(), gelap: new Map<string, Record<string, unknown>>() };
+try {
+  (StyleSheet as unknown as { create: (gaya: unknown) => unknown }).create = (gaya: unknown) => {
+    // Salinan dangkal agar Proxy tidak terkena aturan objek beku.
+    const asli = { ...(buatAsli(gaya as never) as Record<string, unknown>) };
+    const cache = { terang: new Map<string, Record<string, unknown>>(), gelap: new Map<string, Record<string, unknown>>() };
 
-  return new Proxy(asli, {
-    get(target, prop) {
-      const nilai = target[prop as string];
-      if (typeof prop !== 'string' || !nilai || typeof nilai !== 'object') return nilai;
-      const gelap = sedangGelap();
-      const simpanan = gelap ? cache.gelap : cache.terang;
-      let hasil = simpanan.get(prop);
-      if (!hasil) {
-        hasil = {};
-        const sumber = nilai as Record<string, unknown>;
-        for (const k of Object.keys(sumber)) {
-          const v = sumber[k];
-          hasil[k] = typeof v === 'string' && /color$/i.test(k) ? petaWarna(k, v, gelap) : v;
+    return new Proxy(asli, {
+      get(target, prop) {
+        if (typeof prop !== 'string' || !Object.prototype.hasOwnProperty.call(target, prop)) {
+          return Reflect.get(target, prop);
         }
-        simpanan.set(prop, hasil);
-      }
-      return hasil;
-    },
-  });
-};
+        const nilai = target[prop];
+        if (!nilai || typeof nilai !== 'object') return nilai;
+        const gelap = sedangGelap();
+        const simpanan = gelap ? cache.gelap : cache.terang;
+        let hasil = simpanan.get(prop);
+        if (!hasil) {
+          hasil = {};
+          const sumber = nilai as Record<string, unknown>;
+          for (const k of Object.keys(sumber)) {
+            const v = sumber[k];
+            hasil[k] = typeof v === 'string' && /color$/i.test(k) ? petaWarna(k, v, gelap) : v;
+          }
+          simpanan.set(prop, hasil);
+        }
+        return hasil;
+      },
+    });
+  };
+} catch {
+  // Jika StyleSheet dibekukan oleh runtime, biarkan bawaan tetap berjalan.
+}
